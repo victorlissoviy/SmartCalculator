@@ -54,6 +54,31 @@ class CalculatorControllerTest {
                 .andExpect(jsonPath("$.result").value(3));
     }
 
+    @Test
+    void divisionByZeroReturnsBadRequest() throws Exception {
+        performCalculation("""
+                {"operation":"DIVIDE","left":7,"right":0}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Division by zero is not allowed."));
+    }
+
+    @Test
+    void missingOperationReturnsBadRequest() throws Exception {
+        performCalculation("""
+                {"left":3,"right":4}
+                """)
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void missingOperandReturnsBadRequest() throws Exception {
+        performCalculation("""
+                {"operation":"ADD","right":4}
+                """)
+                .andExpect(status().isBadRequest());
+    }
+
     private ResultActions performCalculation(String requestBody) throws Exception {
         return mockMvc.perform(post("/api/calculations")
                 .contentType(MediaType.APPLICATION_JSON)

@@ -16,4 +16,4 @@ Send a JSON request to `POST http://localhost:8080/api/calculations` with an ope
 }
 ```
 
-Supported operations are `ADD`, `SUBTRACT`, `MULTIPLY`, and `DIVIDE`. The response is JSON containing the integer result, for example `{"result":7}`. Division uses Java integer division.
+Supported operations are `ADD`, `SUBTRACT`, `MULTIPLY`, and `DIVIDE`. The response is JSON containing the integer result, for example `{"result":7}`. Division uses Java integer division. Missing request fields and division by zero return `400 Bad Request`.

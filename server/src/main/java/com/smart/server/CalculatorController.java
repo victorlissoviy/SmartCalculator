@@ -1,5 +1,6 @@
 package com.smart.server;
 
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +18,7 @@ public class CalculatorController {
 
     /** Returns the result of the operation described by the JSON request body. */
     @PostMapping
-    public CalculationResponse calculate(@RequestBody CalculationRequest request) {
+    public CalculationResponse calculate(@Valid @RequestBody CalculationRequest request) {
         int result = calculatorService.calculate(request.operation(), request.left(), request.right());
         return new CalculationResponse(result);
     }
