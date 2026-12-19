@@ -1,6 +1,6 @@
 rootProject.name = "smart"
 
-include("calculator", "calculator-tests")
+include("calculator", "calculator-tests", "server")
 
 dependencyResolutionManagement {
     repositories {
