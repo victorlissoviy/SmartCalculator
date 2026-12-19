@@ -1,19 +1,9 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CalculationApiService } from './calculation-api.service';
+import type { CalculationOperation, CalculationRequest } from './calculation-api.service';
 
-type CalculationOperation = 'ADD' | 'SUBTRACT' | 'MULTIPLY' | 'DIVIDE';
-
-interface CalculationRequest {
-  operation: CalculationOperation;
-  left: number;
-  right: number;
-}
-
-interface CalculationResponse {
-  result: number;
-}
-
+/** Calculator form state and presentation logic. */
 @Component({
   imports: [FormsModule],
   selector: 'app-root',
@@ -39,7 +29,7 @@ export class App {
   protected readonly result = signal<number | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
 
-  private readonly http = inject(HttpClient);
+  private readonly calculationApi = inject(CalculationApiService);
 
   protected calculate(): void {
     if (this.left === null || this.right === null) {
@@ -54,7 +44,7 @@ export class App {
 
     this.errorMessage.set(null);
     this.result.set(null);
-    this.http.post<CalculationResponse>('/api/calculations', request).subscribe({
+    this.calculationApi.calculate(request).subscribe({
       next: (response) => this.result.set(response.result),
       error: () => this.errorMessage.set('Не вдалося виконати обчислення.'),
     });
