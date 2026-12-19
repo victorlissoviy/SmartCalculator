@@ -1,0 +1,57 @@
+<main class="page-shell">
+  <section class="calculator" aria-labelledby="calculator-title">
+    <p class="eyebrow">SMART · КАЛЬКУЛЯТОР</p>
+    <h1 id="calculator-title">Калькулятор</h1>
+    <p class="description">Виконуйте базові арифметичні обчислення.</p>
+
+    <form (ngSubmit)="calculate()" #calculatorForm="ngForm">
+      <div class="field">
+        <label for="left">Перше число</label>
+        <input
+          id="left"
+          name="left"
+          type="number"
+          step="1"
+          required
+          [(ngModel)]="left"
+        />
+      </div>
+
+      <div class="field">
+        <label for="operation">Операція</label>
+        <select id="operation" name="operation" [(ngModel)]="operation">
+          @for (supportedOperation of operations; track supportedOperation) {
+            <option [value]="supportedOperation">
+              {{ operationLabels[supportedOperation] }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="right">Друге число</label>
+        <input
+          id="right"
+          name="right"
+          type="number"
+          step="1"
+          required
+          [(ngModel)]="right"
+        />
+      </div>
+
+      <button type="submit" [disabled]="calculatorForm.invalid">Обчислити</button>
+    </form>
+
+    @if (result() !== null) {
+      <p class="result" aria-live="polite">
+        <span>Результат</span>
+        <output>{{ result() }}</output>
+      </p>
+    }
+
+    @if (errorMessage(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </section>
+</main>
