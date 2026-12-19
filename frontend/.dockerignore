@@ -1,0 +1,6 @@
+.git
+.idea
+.angular
+node_modules
+dist
+coverage
