@@ -1,6 +1,7 @@
 package com.smart.server;
 
 import com.smart.calculator.Calculator;
+import com.smart.calculator.RationalNumber;
 import org.springframework.stereotype.Service;
 
 /** Maps API operations to the corresponding dependency-free calculator methods. */
@@ -12,12 +13,14 @@ final class CalculatorService {
         this.calculator = calculator;
     }
 
-    int calculate(Operation operation, int left, int right) {
+    RationalNumber calculate(Operation operation, String left, String right) {
+        RationalNumber rationalLeft = RationalNumber.parse(left);
+        RationalNumber rationalRight = RationalNumber.parse(right);
         return switch (operation) {
-            case ADD -> calculator.add(left, right);
-            case SUBTRACT -> calculator.subtract(left, right);
-            case MULTIPLY -> calculator.multiply(left, right);
-            case DIVIDE -> calculator.divide(left, right);
+            case ADD -> calculator.add(rationalLeft, rationalRight);
+            case SUBTRACT -> calculator.subtract(rationalLeft, rationalRight);
+            case MULTIPLY -> calculator.multiply(rationalLeft, rationalRight);
+            case DIVIDE -> calculator.divide(rationalLeft, rationalRight);
         };
     }
 }

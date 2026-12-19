@@ -1,5 +1,5 @@
 package com.smart.server;
 
-/** JSON response containing the calculated integer result. */
-public record CalculationResponse(int result) {
+/** JSON response containing the exact result as an integer or reduced fraction string. */
+public record CalculationResponse(String result) {
 }

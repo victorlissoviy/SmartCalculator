@@ -27,6 +27,7 @@ describe('App', () => {
     expect(element.querySelector('h1')?.textContent).toContain('Калькулятор');
     expect(element.querySelector('#left')).not.toBeNull();
     expect(element.querySelector('#right')).not.toBeNull();
+    expect((element.querySelector('#left') as HTMLInputElement).type).toBe('text');
     expect(element.querySelector('#operation')).not.toBeNull();
 
     const options = element.querySelectorAll('#operation option');
@@ -35,24 +36,38 @@ describe('App', () => {
 
   it('sends the submitted calculation to the server and displays its result', async () => {
     const fixture = TestBed.createComponent(App);
-    await fillCalculation(fixture, 6, 7, 'MULTIPLY');
+    await fillCalculation(fixture, '6', '7', 'MULTIPLY');
     const form = submitForm(fixture);
     const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
     expect(submitButton.disabled).toBe(false);
 
     const request = httpTestingController.expectOne('/api/calculations');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ operation: 'MULTIPLY', left: 6, right: 7 });
+    expect(request.request.body).toEqual({ operation: 'MULTIPLY', left: '6', right: '7' });
 
-    request.flush({ result: 42 });
+    request.flush({ result: '42' });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('output')?.textContent).toContain('42');
   });
 
+  it('submits fraction strings and displays the exact rational result', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fillCalculation(fixture, '1/2', '1/3', 'ADD');
+    submitForm(fixture);
+
+    const request = httpTestingController.expectOne('/api/calculations');
+    expect(request.request.body).toEqual({ operation: 'ADD', left: '1/2', right: '1/3' });
+
+    request.flush({ result: '5/6' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('output')?.textContent).toContain('5/6');
+  });
+
   it('displays the validation detail returned by the calculator API', async () => {
     const fixture = TestBed.createComponent(App);
-    await fillCalculation(fixture, 7, 0, 'DIVIDE');
+    await fillCalculation(fixture, '7', '0', 'DIVIDE');
     submitForm(fixture);
 
     const request = httpTestingController.expectOne('/api/calculations');
@@ -69,7 +84,7 @@ describe('App', () => {
 
   it('shows a safe fallback for API errors without a problem detail', async () => {
     const fixture = TestBed.createComponent(App);
-    await fillCalculation(fixture, 6, 7, 'ADD');
+    await fillCalculation(fixture, '6', '7', 'ADD');
     submitForm(fixture);
 
     const request = httpTestingController.expectOne('/api/calculations');
@@ -83,7 +98,7 @@ describe('App', () => {
 
   it('disables submission while a calculation is pending', async () => {
     const fixture = TestBed.createComponent(App);
-    await fillCalculation(fixture, 6, 7, 'MULTIPLY');
+    await fillCalculation(fixture, '6', '7', 'MULTIPLY');
     submitForm(fixture);
     submitForm(fixture);
     fixture.detectChanges();
@@ -93,7 +108,7 @@ describe('App', () => {
     const labelWhilePending = submitButton.textContent;
 
     const request = httpTestingController.expectOne('/api/calculations');
-    request.flush({ result: 42 });
+    request.flush({ result: '42' });
     fixture.detectChanges();
 
     expect(disabledWhilePending).toBe(true);
@@ -104,14 +119,14 @@ describe('App', () => {
 
 async function fillCalculation(
   fixture: ComponentFixture<App>,
-  left: number,
-  right: number,
+  left: string,
+  right: string,
   operation: CalculationOperation,
 ): Promise<void> {
   fixture.detectChanges();
   await fixture.whenStable();
-  setFieldValue(fixture, '#left', String(left));
-  setFieldValue(fixture, '#right', String(right));
+  setFieldValue(fixture, '#left', left);
+  setFieldValue(fixture, '#right', right);
   setFieldValue(fixture, '#operation', operation);
   await fixture.whenStable();
   fixture.detectChanges();

@@ -8,13 +8,13 @@ export type CalculationOperation = 'ADD' | 'SUBTRACT' | 'MULTIPLY' | 'DIVIDE';
 /** JSON request shape expected by `POST /api/calculations`. */
 export interface CalculationRequest {
   operation: CalculationOperation;
-  left: number;
-  right: number;
+  left: string;
+  right: string;
 }
 
 /** JSON response returned by the calculator server. */
 export interface CalculationResponse {
-  result: number;
+  result: string;
 }
 
 /** Owns the typed HTTP boundary between the Angular application and calculator API. */

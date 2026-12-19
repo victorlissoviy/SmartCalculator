@@ -25,17 +25,23 @@ export class App {
     MULTIPLY: 'Множення (×)',
     DIVIDE: 'Ділення (÷)',
   };
-  protected left: number | null = null;
-  protected right: number | null = null;
+  protected left: string | null = null;
+  protected right: string | null = null;
   protected operation: CalculationOperation = 'ADD';
-  protected readonly result = signal<number | null>(null);
+  protected readonly result = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly isCalculating = signal(false);
 
   private readonly calculationApi = inject(CalculationApiService);
 
   protected calculate(): void {
-    if (this.isCalculating() || this.left === null || this.right === null) {
+    if (
+      this.isCalculating() ||
+      this.left === null ||
+      this.right === null ||
+      this.left.trim().length === 0 ||
+      this.right.trim().length === 0
+    ) {
       return;
     }
 

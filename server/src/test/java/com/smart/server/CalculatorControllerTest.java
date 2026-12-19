@@ -24,7 +24,7 @@ class CalculatorControllerTest {
                 {"operation":"ADD","left":3,"right":4}
                 """)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result").value(7));
+                .andExpect(jsonPath("$.result").value("7"));
     }
 
     @Test
@@ -33,7 +33,7 @@ class CalculatorControllerTest {
                 {"operation":"SUBTRACT","left":7,"right":5}
                 """)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result").value(2));
+                .andExpect(jsonPath("$.result").value("2"));
     }
 
     @Test
@@ -42,16 +42,25 @@ class CalculatorControllerTest {
                 {"operation":"MULTIPLY","left":3,"right":-4}
                 """)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result").value(-12));
+                .andExpect(jsonPath("$.result").value("-12"));
     }
 
     @Test
-    void dividesNumbersUsingIntegerDivision() throws Exception {
+    void dividesNumbersExactly() throws Exception {
         performCalculation("""
                 {"operation":"DIVIDE","left":7,"right":2}
                 """)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result").value(3));
+                .andExpect(jsonPath("$.result").value("7/2"));
+    }
+
+    @Test
+    void calculatesFractionalOperandsExactly() throws Exception {
+        performCalculation("""
+                {"operation":"ADD","left":"1/2","right":"1/3"}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value("5/6"));
     }
 
     @Test
@@ -61,6 +70,16 @@ class CalculatorControllerTest {
                 """)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("Division by zero is not allowed."));
+    }
+
+    @Test
+    void malformedRationalOperandReturnsBadRequest() throws Exception {
+        performCalculation("""
+                {"operation":"ADD","left":"1/0","right":"2"}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(
+                        "Operands must be integers, decimals, or fractions with non-zero denominators."));
     }
 
     @Test
