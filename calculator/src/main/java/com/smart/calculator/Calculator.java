@@ -5,7 +5,8 @@ import java.math.BigInteger;
 /**
  * Provides basic integer and rational arithmetic operations.
  *
- * <p>Arithmetic follows Java {@code int} semantics, including integer division and overflow.</p>
+ * <p>Integer overloads follow Java {@code int} semantics; rational overloads are exact and use
+ * arbitrary-precision integers.</p>
  */
 public class Calculator {
     /** Returns the sum of two integers. */
