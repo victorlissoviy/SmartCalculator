@@ -1,10 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NgForm } from '@angular/forms';
-import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './app';
+import type { CalculationOperation } from './calculation-api.service';
 
 describe('App', () => {
   let httpTestingController: HttpTestingController;
@@ -36,20 +35,10 @@ describe('App', () => {
 
   it('sends the submitted calculation to the server and displays its result', async () => {
     const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    setFieldValue(fixture, '#left', '6');
-    setFieldValue(fixture, '#right', '7');
-    setFieldValue(fixture, '#operation', 'MULTIPLY');
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
-    const formDirective = fixture.debugElement.query(By.directive(NgForm)).injector.get(NgForm);
-    expect(formDirective.form.value).toEqual({ left: 6, operation: 'MULTIPLY', right: 7 });
+    await fillCalculation(fixture, 6, 7, 'MULTIPLY');
+    const form = submitForm(fixture);
     const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
     expect(submitButton.disabled).toBe(false);
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
     const request = httpTestingController.expectOne('/api/calculations');
     expect(request.request.method).toBe('POST');
@@ -60,7 +49,83 @@ describe('App', () => {
 
     expect(fixture.nativeElement.querySelector('output')?.textContent).toContain('42');
   });
+
+  it('displays the validation detail returned by the calculator API', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fillCalculation(fixture, 7, 0, 'DIVIDE');
+    submitForm(fixture);
+
+    const request = httpTestingController.expectOne('/api/calculations');
+    request.flush(
+      { detail: 'Division by zero is not allowed.' },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+      'Division by zero is not allowed.',
+    );
+  });
+
+  it('shows a safe fallback for API errors without a problem detail', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fillCalculation(fixture, 6, 7, 'ADD');
+    submitForm(fixture);
+
+    const request = httpTestingController.expectOne('/api/calculations');
+    request.flush('Unexpected response', { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+      'Перевірте з’єднання та спробуйте ще раз.',
+    );
+  });
+
+  it('disables submission while a calculation is pending', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fillCalculation(fixture, 6, 7, 'MULTIPLY');
+    submitForm(fixture);
+    submitForm(fixture);
+    fixture.detectChanges();
+    const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+    const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const disabledWhilePending = submitButton.disabled;
+    const labelWhilePending = submitButton.textContent;
+
+    const request = httpTestingController.expectOne('/api/calculations');
+    request.flush({ result: 42 });
+    fixture.detectChanges();
+
+    expect(disabledWhilePending).toBe(true);
+    expect(labelWhilePending).toContain('Обчислення');
+    expect(submitButton.disabled).toBe(false);
+  });
 });
+
+async function fillCalculation(
+  fixture: ComponentFixture<App>,
+  left: number,
+  right: number,
+  operation: CalculationOperation,
+): Promise<void> {
+  fixture.detectChanges();
+  await fixture.whenStable();
+  setFieldValue(fixture, '#left', String(left));
+  setFieldValue(fixture, '#right', String(right));
+  setFieldValue(fixture, '#operation', operation);
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
+function submitForm(fixture: ComponentFixture<App>): HTMLFormElement {
+  const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+  const browserWindow = form.ownerDocument.defaultView;
+  if (browserWindow === null) {
+    throw new Error('The calculator form is not attached to a browser window.');
+  }
+  form.dispatchEvent(new browserWindow.Event('submit', { bubbles: true, cancelable: true }));
+  return form;
+}
 
 function setFieldValue(fixture: ComponentFixture<App>, selector: string, value: string): void {
   const field = fixture.nativeElement.querySelector(selector) as HTMLInputElement | HTMLSelectElement;

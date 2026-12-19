@@ -95,6 +95,11 @@ button:hover {
   background: #19478f;
 }
 
+button:disabled {
+  background: #8b9bb4;
+  cursor: wait;
+}
+
 button:active {
   transform: translateY(1px);
 }

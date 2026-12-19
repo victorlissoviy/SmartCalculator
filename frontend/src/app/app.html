@@ -40,7 +40,13 @@
         />
       </div>
 
-      <button type="submit" [disabled]="calculatorForm.invalid">Обчислити</button>
+      <button
+        type="submit"
+        [disabled]="calculatorForm.invalid || isCalculating()"
+        [attr.aria-busy]="isCalculating()"
+      >
+        {{ isCalculating() ? 'Обчислення…' : 'Обчислити' }}
+      </button>
     </form>
 
     @if (result() !== null) {
