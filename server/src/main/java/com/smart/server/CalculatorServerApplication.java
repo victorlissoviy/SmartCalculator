@@ -8,12 +8,12 @@ import org.springframework.context.annotation.Bean;
 /** Starts the HTTP server and exposes the dependency-free calculator to Spring. */
 @SpringBootApplication
 public class CalculatorServerApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(CalculatorServerApplication.class, args);
-    }
+	public static void main(String[] args) {
+		SpringApplication.run(CalculatorServerApplication.class, args);
+	}
 
-    @Bean
-    Calculator calculator() {
-        return new Calculator();
-    }
+	@Bean
+	Calculator calculator() {
+		return new Calculator();
+	}
 }

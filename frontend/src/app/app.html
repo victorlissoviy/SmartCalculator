@@ -1,63 +1,63 @@
 <main class="page-shell">
-  <section class="calculator" aria-labelledby="calculator-title">
-    <p class="eyebrow">SMART · КАЛЬКУЛЯТОР</p>
-    <h1 id="calculator-title">Калькулятор</h1>
-    <p class="description">Виконуйте обчислення з цілими, десятковими або звичайними дробами.</p>
+	<section class="calculator" aria-labelledby="calculator-title">
+		<p class="eyebrow">SMART · КАЛЬКУЛЯТОР</p>
+		<h1 id="calculator-title">Калькулятор</h1>
+		<p class="description">Виконуйте обчислення з цілими, десятковими або звичайними дробами.</p>
 
-    <form (ngSubmit)="calculate()" #calculatorForm="ngForm">
-      <div class="field">
-        <label for="left">Перше число</label>
-        <input
-          id="left"
-          name="left"
-          type="text"
-          placeholder="Наприклад, 3/4 або 0.75"
-          required
-          [(ngModel)]="left"
-        />
-      </div>
+		<form (ngSubmit)="calculate()" #calculatorForm="ngForm">
+			<div class="field">
+				<label for="left">Перше число</label>
+				<input
+					id="left"
+					name="left"
+					type="text"
+					placeholder="Наприклад, 3/4 або 0.75"
+					required
+					[(ngModel)]="left"
+				/>
+			</div>
 
-      <div class="field">
-        <label for="operation">Операція</label>
-        <select id="operation" name="operation" [(ngModel)]="operation">
-          @for (supportedOperation of operations; track supportedOperation) {
-            <option [value]="supportedOperation">
-              {{ operationLabels[supportedOperation] }}
-            </option>
-          }
-        </select>
-      </div>
+			<div class="field">
+				<label for="operation">Операція</label>
+				<select id="operation" name="operation" [(ngModel)]="operation">
+					@for (supportedOperation of operations; track supportedOperation) {
+						<option [value]="supportedOperation">
+							{{ operationLabels[supportedOperation] }}
+						</option>
+					}
+				</select>
+			</div>
 
-      <div class="field">
-        <label for="right">Друге число</label>
-        <input
-          id="right"
-          name="right"
-          type="text"
-          placeholder="Наприклад, 3/4 або 0.75"
-          required
-          [(ngModel)]="right"
-        />
-      </div>
+			<div class="field">
+				<label for="right">Друге число</label>
+				<input
+					id="right"
+					name="right"
+					type="text"
+					placeholder="Наприклад, 3/4 або 0.75"
+					required
+					[(ngModel)]="right"
+				/>
+			</div>
 
-      <button
-        type="submit"
-        [disabled]="calculatorForm.invalid || isCalculating()"
-        [attr.aria-busy]="isCalculating()"
-      >
-        {{ isCalculating() ? 'Обчислення…' : 'Обчислити' }}
-      </button>
-    </form>
+			<button
+				type="submit"
+				[disabled]="calculatorForm.invalid || isCalculating()"
+				[attr.aria-busy]="isCalculating()"
+			>
+				{{ isCalculating() ? 'Обчислення…' : 'Обчислити' }}
+			</button>
+		</form>
 
-    @if (result() !== null) {
-      <p class="result" aria-live="polite">
-        <span>Результат</span>
-        <output>{{ result() }}</output>
-      </p>
-    }
+		@if (result() !== null) {
+			<p class="result" aria-live="polite">
+				<span>Результат</span>
+				<output>{{ result() }}</output>
+			</p>
+		}
 
-    @if (errorMessage(); as message) {
-      <p class="error" role="alert">{{ message }}</p>
-    }
-  </section>
+		@if (errorMessage(); as message) {
+			<p class="error" role="alert">{{ message }}</p>
+		}
+	</section>
 </main>

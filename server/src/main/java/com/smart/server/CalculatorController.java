@@ -11,16 +11,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/calculations")
 public class CalculatorController {
-    private final CalculatorService calculatorService;
+	private final CalculatorService calculatorService;
 
-    public CalculatorController(CalculatorService calculatorService) {
-        this.calculatorService = calculatorService;
-    }
+	public CalculatorController(CalculatorService calculatorService) {
+		this.calculatorService = calculatorService;
+	}
 
-    /** Returns the result of the operation described by the JSON request body. */
-    @PostMapping
-    public CalculationResponse calculate(@Valid @RequestBody CalculationRequest request) {
-        RationalNumber result = calculatorService.calculate(request.operation(), request.left(), request.right());
-        return new CalculationResponse(result.toString());
-    }
+	/** Returns the result of the operation described by the JSON request body. */
+	@PostMapping
+	public CalculationResponse calculate(@Valid @RequestBody CalculationRequest request) {
+		RationalNumber result = calculatorService.calculate(request.operation(), request.left(), request.right());
+		return new CalculationResponse(result.toString());
+	}
 }

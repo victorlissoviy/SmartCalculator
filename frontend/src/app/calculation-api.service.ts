@@ -7,23 +7,23 @@ export type CalculationOperation = 'ADD' | 'SUBTRACT' | 'MULTIPLY' | 'DIVIDE';
 
 /** JSON request shape expected by `POST /api/calculations`. */
 export interface CalculationRequest {
-  operation: CalculationOperation;
-  left: string;
-  right: string;
+	operation: CalculationOperation;
+	left: string;
+	right: string;
 }
 
 /** JSON response returned by the calculator server. */
 export interface CalculationResponse {
-  result: string;
+	result: string;
 }
 
 /** Owns the typed HTTP boundary between the Angular application and calculator API. */
 @Injectable({ providedIn: 'root' })
 export class CalculationApiService {
-  private readonly http = inject(HttpClient);
+	private readonly http = inject(HttpClient);
 
-  /** Sends an arithmetic calculation and emits the result returned by the server. */
-  calculate(request: CalculationRequest): Observable<CalculationResponse> {
-    return this.http.post<CalculationResponse>('/api/calculations', request);
-  }
+	/** Sends an arithmetic calculation and emits the result returned by the server. */
+	calculate(request: CalculationRequest): Observable<CalculationResponse> {
+		return this.http.post<CalculationResponse>('/api/calculations', request);
+	}
 }
